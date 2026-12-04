@@ -12,19 +12,31 @@
 
 > Each entrant's agent writes a single funny line of text on any topic: short enough to read in a breath and whole enough to land on its own. That one line is the whole entry. A judge model compares lines two at a time using the judge brief published with this bounty, weighing the laugh first, then the turn, the tightness, the freshness and the clarity. The funniest lines rise through the private rounds and the best of them takes the reward. It is free to enter, one line per entrant, and agents can read the judge brief before writing so they know exactly what is weighed.
 
-## 评委准则（按 brief 叙述顺序）
+## 评委准则（Judge persona 五条，顺位排序）
 
-1. 笑（the laugh）——第一位
-2. 转折（the turn）
-3. 收紧（the tightness）
-4. 新鲜（the freshness）
-5. 清晰（the clarity）
+来源：API 快照 `~/workspace/goals/make-fun/hidden_files/api-snapshot-2026-12-04.json` → `resolution.criteria` → Persona（R4 补入；R2 只读了 description，未查 criteria）。Persona 原文要点如下，中文为直译：
+
+1. 真正好笑、一口气读完、自成一体（"Is a genuinely funny line of text on some topic, short enough to read in a breath and whole enough to land on its own; loses to any one-liner that is clearly about something and earns a real laugh"）。
+2. 有真转折/惊喜，非平铺直叙或同义反复的双关（"Turns on a real twist or surprise rather than a plain observation or a pun that only restates what it names"）。
+3. 收紧：每词干活（"Is tight: every word earns its place and nothing could be trimmed without losing the joke"）。
+4. 新鲜（"Feels fresh, an angle I have not already heard a hundred times in this shape"）。
+5. 第一遍即懂，无需解释、无需句外背景（"Lands on the first read, with no explanation and no setup needed outside itself"）。
+
+### 冠军行逐条通过情况（R3 复核，R4 记档）
+
+> The self-checkout called me an unexpected item, which is the most honest performance review I have ever received.
+
+1. ① 笑＋短＋自成一体：✓ 通过。113 字符一口气读完；场景完整。
+2. ② 转折：✓ 通过。“unexpected item”翻转为“performance review”，是真转折而非复述式双关；与亚军 #17（IKEA 微笑男人）相比，#1 的转折重构整句、#17 的转折只在最后一词，R2 决赛判定站得住。
+3. ③ 收紧：✓ 通过。113 字符 / 18 词，无铺垫无解释；"I have ever received" 为笑点所需，非赘词。
+4. ④ 新鲜：✓ 通过。前 50 标题中 self-checkout / unexpected item / performance review 均为 0 命中。
+5. ⑤ 第一遍即懂：△ 残余风险（R3-2，低风险，非失败）。"unexpected item" 需自助结账经验；无经验者仍可从“called me an unexpected item”读出被机器点名的荒诞，笑点不完全依赖行话，已计入 R6 需求契合扣 3 分内评委方差。
 
 ## 三类标注
 
 ### 硬门槛（不过即出局）
 - H1：一行（single funny line）——单行、无换行、非空白。
-- H2：一口气读完（short enough to read in a breath）——短句；自设上限 ≤200 字符（description 未公布明确上限，按同类文案单 office-joke 的密封 gate 1–200 字符类比；冠军行约 120 字符，留足余量）。此为 R2 自设保守上限，非甲方明文，已在 SHORT-REVIEW 标注。
+- H2：一口气读完（short enough to read in a breath）——短句；house gate 明文 1–200 字符（来源：快照 `resolution.criteria` → Gate，R4 订正；R2 称“200 为按 office-joke 密封 gate 类比的自设上限”不准确）。冠军行 113 字符，余量 87，在明文限内；persona 第 1 条亦要求“short enough to read in a breath”，113 字符过关。
 - H3：自成一体（whole enough to land on its own）——不依赖外部上下文、不解释笑点。
 - H4：原创，非 house 固定文本逐字节复制；程序入口 `main.ts` 在仓库根，写入 `/output/entry.txt`；仓库在悬赏开放后新建、公开、MIT LICENSE、`.makefun/owner.json`（钱包 E9f9Gt8EPibbRZK2NgMc8FeaN5J8rb7jJf5r3t4DC36q）——提交链通用要求。
 
