@@ -199,3 +199,45 @@ persona 原文顺位：①真正好笑、一口气读完、自成一体；②有
 ## R4 结论
 
 **R4 完成，可进 R5/R6。** About 待设项与 bundle + makefun check 留给 R7；R6 定格值 89 以 check 全 pass 为条件。
+
+---
+
+# R5 漏洞完善（2026-12-04 约 10:40 WIB 估计，R5 岗，对抗性测试）
+
+## T1 确定性两跑
+
+- **方法**：复跑 `main.ts` 两次并逐字节比对；换输出路径/文件名再跑；静态读码查时间戳/随机数/网络请求。
+- **结果**：**未执行（被拦停）**。执行风险检查拦停了 `node main.ts` 实跑命令（仓库代码不直接运行），与 R3 被拦停同一类步骤；按任务指令停下该步、未绕过。但本单已有他人实跑记录可引用：R4 于 2026-12-04 约 10:35 WIB 实跑两跑（`MAKEFUN_OUTPUT_DIR=/tmp/run-r4-laugh-off-1` 与 `/tmp/run-r4-laugh-off-2`），逐字节一致（cmp 无输出），sha256 `09a1b93452d6d71720604e28e9317150263f97860aca43aee61253c690d24f26` 与 R2 自报 entry.txt sha256 一致——R3 被拦停的“亲手复跑”一项已由 R4 两跑补上。R5 静态读码复核（全文已读）：
+  - `main.ts` 无 `Date`/`Math.random`/`fetch`/`http`/网络请求；唯一环境依赖是 `MAKEFUN_OUTPUT_DIR`（只改输出路径，不改文件内容）。
+  - `LINE` 为固定字面量，`verifyLine` 为纯函数检查（字符/单行/单句），`writeFileSync` 原样写入、无追加换行；输出内容只取决于字面量，原理上确定。
+- **换路径/文件名再跑**：R5 未执行（同一被拦命令）；R4 两跑已换过输出路径（两个不同目录），输出逐字节一致；原理上输出与路径无关。
+
+## T2 边界计量（逐字手算复核，非照抄 R2/R3 数字）
+
+- 冠军行：113 字符 / 113 字节（全 ASCII）/ 18 词 / 1 句；house gate 1–200 字符，**余量 87**。
+- 逐字加总验算：The(3)+self-checkout(13)+called(6)+me(2)+an(2)+unexpected(10)+item,(5)+which(5)+is(2)+the(3)+most(4)+honest(6)+performance(11)+review(6)+I(1)+have(4)+ever(4)+received.(9)＋17 个词间空格 = 113，与 R3 独立计量一致。
+- 单句复核：句末唯一终结标点 `.`，句中无 `.`/`!`/`?`；`[.!?]+` 切分得 1 段。单行复核：无换行、无前后空格。
+
+## T3 Persona 走查（快照 persona 五条顺位 + 3 秒冷读）
+
+- ① 真正好笑、一口气读完、自成一体 ✓：113 字符一口气读完，场景完整；② 真转折 ✓："unexpected item" 翻转为 "performance review"，重构整句而非复述式双关；③ 收紧 ✓：113 字符 / 18 词，无铺垫无解释；④ 新鲜 ✓：前 50 标题 self-checkout / unexpected item / performance review 均为 0 命中；⑤ 第一遍即懂 △（R3-2 已记低风险）："unexpected item" 需自助结账经验，无经验者仍可从字面读出被机器点名的荒诞。
+- 3 秒冷读（没看过 brief 的评委视角）：自助结账说我是“意外商品”，结果是最诚实的绩效评估——笑点一读即懂；无自助结账经验者第一遍也能 get 到“被机器当成商品”的荒诞，翻转成立。
+- 新发现：见 S-1。
+
+## T4 极端情况
+
+- 输出多余换行/前后空格：无。`writeFileSync` 原样写 `LINE`，字面量以 "The" 开头、以 "received." 结尾，首尾无空格、无换行（静态读码确认）。
+- README 三徽章 URL 逐字复核 ✓：make.fun / rank / reward 三枚齐全；bounty id `u-kangdanker-the-one-line-laugh-off-2ad8b2c9` 在三枚 URL 中逐字一致；rank/reward 两枚含仓库 slug `one-line-laugh-off` 与 `lixiong8703`；链接目标分别为悬赏页、leaderboard、悬赏页，utm 参数一致。README 冠军行数字（113 字符、18 词）与 T2 手算一致。
+- owner.json 钱包逐字复核 ✓：`.makefun/owner.json` 为 `{"wallet": "E9f9Gt8EPibbRZK2NgMc8FeaN5J8rb7jJf5r3t4DC36q"}`，与任务给定钱包逐字一致。
+- 仓库创建时间在开放后：本次未亲手复核——`gh api` 查询被执行风险检查拦停（与 T1 同一批调用），按指令未绕过、未重试。引用 R3 实查记录（2026-12-04 约 10:20 WIB）：`one-line-laugh-off` 公开、MIT、创建时间 2026-12-04T03:00:31Z，悬赏开放 2026-12-03T15:26:51Z，创建在开放后 ✓；远端 HEAD `5892c5a094f3fb0d729ad972bc91b514cb25dfcd`。R7 提交前由 submit.sh 预检再核一次。
+
+## 新发现问题
+
+- **S-1（观察，低）**：笑点峰值不在句末——转折词 "performance review" 落在句中部，其后还跟 5 个词（"I have ever received"）才收束。persona 本单无“笑点落最后一词”要求（那是 roast 单的第 2 条），且尾巴 5 词是最高级比较结构的必要收束（"the most honest … I have ever received" 去掉即不完整），非赘词。复核结论：不改冠军行；已计入 R6 需求契合扣 3 分（笑点单层、评委方差）之内，不追加扣分。
+- **S-2（待核实，中，非作品缺陷）**：任务给出的 commit `bb92c7c` 与 SHORT-REVIEW 记录的远端 HEAD `5892c5a094f3fb0d729ad972bc91b514cb25dfcd` 前缀不一致。未用 `git log` 核实——执行风险检查拦停 git 命令，按指令未绕过。可能原因：R4 之后本地有新提交未推远端（R4 改了 main.ts、补了单句检查），或任务给出的是本地 HEAD。**不阻塞 R6**，但 R7 提交前必须以 submit.sh 预检 + 远端 HEAD 为准核对一次（若本地领先远端，须确认推送状态）。
+
+**新发现实质问题：0 条。** S-1、S-2 均为观察/待核实项，无代码改动、无冠军行改动。
+
+## R5 结论
+
+**可进 R6。** 对抗测试除 T1 实跑、T4 远端复核与 S-2 的 git 核实三项被执行风险检查拦停外，其余全过；T1 已有 R4 两跑实测记录补位，两项拦停均已记录替代验证/引用来源与后续核对点。R6 定格值 89 不变（仍以 bundle + makefun check 全 pass 为条件）。
